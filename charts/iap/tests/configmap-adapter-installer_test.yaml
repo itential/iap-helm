@@ -510,3 +510,31 @@ tests:
       - notMatchRegex:
           path: data["install-adapters.sh"]
           pattern: 'cut -d/ -f3'
+
+  - it: should only update permissions when an adapter was installed, replaced or removed
+    set:
+      mountAdapterVolume: true
+      initAdapterInstaller:
+        enabled: true
+    asserts:
+      - matchRegex:
+          path: data["install-adapters.sh"]
+          pattern: 'CHANGES_MADE=false'
+      - matchRegex:
+          path: data["install-adapters.sh"]
+          pattern: 'rm -rf "\$old"\s+CHANGES_MADE=true\s+SUCCESSFUL_INSTALLS\+=\("\$name"\)'
+      - matchRegex:
+          path: data["install-adapters.sh"]
+          pattern: 'rm -rf "\$owned" "\$STATE_DIR/\$owned\.tree"\s+CHANGES_MADE=true'
+      - matchRegex:
+          path: data["install-adapters.sh"]
+          pattern: 'rm -rf "\$EXISTING_DIR"\s+CHANGES_MADE=true'
+      - matchRegex:
+          path: data["install-adapters.sh"]
+          pattern: 'else\s+CHANGES_MADE=true\s+# Remove existing directory if it exists'
+      - matchRegex:
+          path: data["install-adapters.sh"]
+          pattern: 'if \[ "\$CHANGES_MADE" = "true" \]; then\s+echo "Setting final permissions for /opt/itential/platform/services/custom\.\.\."'
+      - matchRegex:
+          path: data["install-adapters.sh"]
+          pattern: 'echo "No adapter changes, skipping the permission update"'
