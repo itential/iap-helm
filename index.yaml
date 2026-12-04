@@ -3,6 +3,30 @@ entries:
   iap:
   - apiVersion: v2
     appVersion: 6.0.7
+    created: "2026-12-04T20:05:13.911577971Z"
+    dependencies:
+    - condition: certManager.enabled
+      name: cert-manager
+      repository: https://charts.jetstack.io
+      version: 1.12.3
+    - condition: external-dns.enabled
+      name: external-dns
+      repository: https://kubernetes-sigs.github.io/external-dns/
+      version: 1.17.0
+    description: A Helm chart for Kubernetes that can build an Itential Automation
+      Platform environment (IAP)
+    digest: 8fc7bf2db52896d431cd2c3948046e814344437c471706326c3eee4dd702e76d
+    home: https://github.com/itential/iap-helm
+    icon: https://www.itential.com/wp-content/uploads/2023/12/Product-Icon_IAG.png
+    name: iap
+    sources:
+    - https://github.com/itential/iap-helm
+    type: application
+    urls:
+    - https://github.com/itential/iap-helm/releases/download/iap-1.13.1/iap-1.13.1.tgz
+    version: 1.13.1
+  - apiVersion: v2
+    appVersion: 6.0.7
     created: "2026-11-09T18:42:52.316055451Z"
     dependencies:
     - condition: certManager.enabled
@@ -361,4 +385,4 @@ entries:
     urls:
     - https://github.com/itential/iap-helm/releases/download/iap-1.0.6/iap-1.0.6.tgz
     version: 1.0.6
-generated: "2026-11-09T18:42:52.316139707Z"
+generated: "2026-12-04T20:05:13.91169958Z"
