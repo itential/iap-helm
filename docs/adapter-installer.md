@@ -291,7 +291,7 @@ initAdapterInstaller:
 2. **Cleanup Phase**: Removes adapters not in the current repositories list
 3. **Version Detection**: Checks if existing adapters need updates using git commit comparison, and whether they were installed with the Node.js major version of the init container
 4. **Installation Phase**: Clones and installs new/updated adapters, and records the Node.js major version in each adapter
-5. **Permission Setting**: Sets proper file ownership and permissions (775, itential:users)
+5. **Permission Setting**: Sets proper file ownership and permissions (775, itential:users). This walks every file of every adapter, including `node_modules`, so it only runs when an adapter was installed, replaced or removed in this start. A restart with no changes logs `No adapter changes, skipping the permission update`
 6. **Reporting**: Generates comprehensive installation report
 
 ### Automatic Restart Mechanism
