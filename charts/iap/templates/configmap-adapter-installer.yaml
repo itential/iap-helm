@@ -231,6 +231,7 @@ data:
             if mv "$tmp" "$name"; then
                 printf '%s %s\n' "$tree" "$key" > "$marker"
                 rm -rf "$old"
+                CHANGES_MADE=true
                 SUCCESSFUL_INSTALLS+=("$name")
             else
                 echo "Failed to move $name into place"
@@ -249,6 +250,7 @@ data:
                     *)
                         echo "Removing $owned (no longer in the repository)"
                         rm -rf "$owned" "$STATE_DIR/$owned.tree"
+                        CHANGES_MADE=true
                         REMOVED_ADAPTERS+=("$owned")
                         ;;
                 esac
@@ -284,6 +286,9 @@ data:
     # Remove any existing adapter directories not in the repositories list
     echo "Cleaning up obsolete adapters..."
     REMOVED_ADAPTERS=()
+    # Set when anything under the custom directory is installed, replaced or removed. The permission update at the end
+    # walks every adapter's node_modules, so it only runs when something changed.
+    CHANGES_MADE=false
     for EXISTING_DIR in adapter-*; do
         if [ -d "$EXISTING_DIR" ]; then
             ADAPTER_FOUND=false
@@ -301,6 +306,7 @@ data:
             if [ "$ADAPTER_FOUND" = "false" ]; then
                 echo "Removing obsolete adapter: $EXISTING_DIR"
                 rm -rf "$EXISTING_DIR"
+                CHANGES_MADE=true
                 REMOVED_ADAPTERS+=("$EXISTING_DIR")
             else
                 echo "Keeping existing adapter: $EXISTING_DIR"
@@ -430,6 +436,7 @@ data:
             echo "Skipping $ADAPTER_NAME installation ($SKIP_REASON)"
             SUCCESSFUL_INSTALLS+=("$ADAPTER_NAME (already installed)")
         else
+            CHANGES_MADE=true
             # Remove existing directory if it exists
             if [ -d "$ADAPTER_NAME" ]; then
                 echo "Removing existing $ADAPTER_NAME directory..."
@@ -484,11 +491,15 @@ data:
         echo ""
     done
     
-    # Set permissions for the entire custom directory
-    echo "Setting final permissions for /opt/itential/platform/services/custom..."
-    chmod -R 775 /opt/itential/platform/services/custom 2>/dev/null || echo "chmod: some permission operations not permitted"
-    chown -R itential:users /opt/itential/platform/services/custom 2>/dev/null || echo "chown: some ownership operations not permitted"
-    echo "Final permissions set to 775 recursively"
+    # Set permissions for the entire custom directory, only when something changed
+    if [ "$CHANGES_MADE" = "true" ]; then
+        echo "Setting final permissions for /opt/itential/platform/services/custom..."
+        chmod -R 775 /opt/itential/platform/services/custom 2>/dev/null || echo "chmod: some permission operations not permitted"
+        chown -R itential:users /opt/itential/platform/services/custom 2>/dev/null || echo "chown: some ownership operations not permitted"
+        echo "Final permissions set to 775 recursively"
+    else
+        echo "No adapter changes, skipping the permission update"
+    fi
     echo ""
     
     # Generate final report
